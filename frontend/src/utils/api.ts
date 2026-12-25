@@ -63,6 +63,22 @@ export const createUser = async (user: User): Promise<User> => {
   }
 };
 
+export const approveManager = async (id: string): Promise<void> => {
+  try {
+    await api.put(`/users/${id}/approve`);
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
+export const rejectManager = async (id: string): Promise<void> => {
+  try {
+    await api.delete(`/users/${id}/reject`);
+  } catch (error) {
+    return handleApiError(error);
+  }
+};
+
 // Tasks
 export const getTasks = async (): Promise<Task[]> => {
   try {

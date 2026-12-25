@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import { User } from '../../types';
-import { getUsers } from '../../utils/api';
-import axios from 'axios';
+import { getUsers, approveManager, rejectManager } from '../../utils/api';
 
 const PendingManagers: React.FC = () => {
   const [pendingManagers, setPendingManagers] = useState<User[]>([]);
@@ -14,7 +13,7 @@ const PendingManagers: React.FC = () => {
   useEffect(() => {
     console.log('PendingManagers component mounted');
     loadPendingManagers();
-    
+
     // Poll for changes every 2 seconds
     const interval = setInterval(loadPendingManagers, 2000);
     return () => clearInterval(interval);
@@ -39,23 +38,21 @@ const PendingManagers: React.FC = () => {
 
   const handleApprove = async (managerId: string, managerName: string) => {
     try {
-      await axios.put(`/api/users/${managerId}/approve`);
+      await approveManager(managerId);
       loadPendingManagers();
       toast.success(`${managerName} has been approved as a manager`);
     } catch (error) {
       console.error('Error approving manager:', error);
-      toast.error('Failed to approve manager');
     }
   };
 
   const handleReject = async (managerId: string, managerName: string) => {
     try {
-      await axios.delete(`/api/users/${managerId}/reject`);
+      await rejectManager(managerId);
       loadPendingManagers();
       toast.success(`${managerName}'s manager request has been rejected`);
     } catch (error) {
       console.error('Error rejecting manager:', error);
-      toast.error('Failed to reject manager');
     }
   };
 
@@ -102,7 +99,7 @@ const PendingManagers: React.FC = () => {
                       Pending
                     </Badge>
                   </div>
-                  
+
                   <div className="flex gap-2 mt-4">
                     <Button
                       onClick={() => handleApprove(manager.id, manager.name)}
