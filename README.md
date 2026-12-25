@@ -1,174 +1,162 @@
-# Nebula Project
+# Nebula Portal (TSM)
 
-A secure task and file management system with role-based access control.
+A full-stack **Task & Secure File Management** web application with **role-based access control (RBAC)**, manager signup approval, task/file review workflows, and MongoDB persistence.
 
-## Project Structure
+---
 
-This project is divided into two main components:
+## Table of Contents
 
-- **Frontend**: React application with TypeScript, Vite, and Tailwind CSS
-- **Backend**: Express.js server with MongoDB for data storage
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [User Roles & Workflows](#user-roles--workflows)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Backend Setup](#backend-setup)
+  - [Frontend Setup](#frontend-setup)
+- [API Overview](#api-overview)
+- [Database](#database)
+- [Deployment Notes](#deployment-notes)
 
-## Setup Instructions
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v16 or newer)
-- [MongoDB](https://www.mongodb.com/try/download/community) (local installation or MongoDB Atlas account)
-
-### Backend Setup
-
-1. Navigate to the backend directory:
-
-```bash
-cd backend
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Create a `.env` file in the backend directory with the following content:
-
-```
-MONGODB_URI=mongodb://localhost:27017/nebula
-PORT=5000
-```
-
-Replace the MongoDB URI with your own connection string if using MongoDB Atlas.
-
-4. Start the backend server:
-
-```bash
-npm run dev
-```
-
-The backend will start on port 5000 (or the port specified in your .env file).
-
-### Frontend Setup
-
-1. Navigate to the frontend directory:
-
-```bash
-cd frontend
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Start the development server:
-
-```bash
-npm run dev
-```
-
-The frontend will start on port 8080 and will automatically proxy API requests to the backend.
-
-## MongoDB Connection with MongoDB Compass
-
-1. Download and install [MongoDB Compass](https://www.mongodb.com/products/compass) from the official website.
-
-2. Launch MongoDB Compass.
-
-3. In the connection dialog, enter:
-
-   - For local MongoDB: `mongodb://localhost:27017`
-   - For MongoDB Atlas: Your connection string from Atlas
-
-4. Click "Connect".
-
-5. In the databases list, you should see "nebula" once data has been added to it.
-
-6. Within the "nebula" database, you'll find collections for "users", "tasks", and "files".
+---
 
 ## Features
 
-- User authentication with role-based access (admin/manager/user)
-- **Manager approval workflow**: Managers must be approved by admin before login
-- **Task review system**: Managers can review, approve, or revert completed tasks
-- **File review system**: Managers can review, approve, or revert uploaded files
-- Task management with assignment capability
-- Secure file storage with end-to-end encryption
-- Password-protected files
-- MongoDB integration for data persistence
+- **Role-Based Access Control (RBAC):** Separate capabilities for `admin`, `manager`, and `user` (employee) accounts.
+- **Manager Approval Workflow:** Manager signups require explicit admin approval before they can log in.
+- **Task Management:** Admins can create and assign tasks to individual users or all users with deadlines and descriptions; employees can track and mark tasks complete.
+- **Manager Review System:** Managers can review completed tasks and employee-uploaded files—either approving them or reverting them with required feedback comments.
+- **Secure File Management:** Upload, download, review, and password-protect files.
+- **Dashboard & Analytics:** Role-aware overview cards, weekly task activity chart, user directory, and pending manager approvals.
 
-## User Roles
+---
 
-### Admin
+## Tech Stack
 
-- Full system access
-- Approve/reject manager signup requests
-- Create and assign tasks to users
-- View all users, tasks, and files
-- Manage the entire team
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide Icons, Recharts, Axios, Sonner |
+| **Backend** | Node.js, Express.js, MongoDB Driver, bcrypt, CORS, dotenv |
+| **Database** | MongoDB (`nebula` database: `users`, `tasks`, `files` collections) |
 
-### Manager (Requires Admin Approval)
+---
 
-- Review completed tasks from employees
-- Approve or revert tasks with feedback
-- Review uploaded files from employees
-- Approve or revert files with comments
-- Must be approved by admin before accessing the system
+## Project Structure
 
-### User (Employee)
+```text
+nebula-portal-TSM-main/
+├── backend/
+│   ├── server.js          # Express server & REST API routes
+│   ├── db.js              # MongoDB connection setup
+│   ├── check-mongodb.js   # Database connectivity check script
+│   ├── uploads/           # Uploaded file storage
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── auth/      # Login, signup, and role selection
+│   │   │   ├── dashboard/ # Stats, user list, PendingManagers, ManagerReview
+│   │   │   ├── layout/    # Dashboard layout & navigation
+│   │   │   ├── tasks/     # TaskForm, TaskItem, task lists
+│   │   │   └── ui/        # Reusable Radix/Tailwind UI primitives
+│   │   ├── pages/         # Index, Dashboard, TasksPage, SecureFilesPage, CompletedPage, NotFound
+│   │   ├── utils/api.ts   # Centralized Axios client & API helpers
+│   │   └── types.ts       # Shared TypeScript interfaces
+│   ├── vite.config.ts     # Dev server (port 8080) & /api proxy to backend
+│   └── package.json
+└── README.md
+```
 
-- Direct login (no approval needed)
-- Complete assigned tasks
-- Upload secure files
-- View task/file review status
-- Receive manager feedback on reverted items
+---
 
-## Project Codebase
+## User Roles & Workflows
 
-- `frontend/src`: Frontend React application
-  - `components/auth`: Authentication forms and file upload
-  - `components/dashboard`: Dashboard components including manager review panels
-  - `components/tasks`: Task management components
-  - `pages`: Main application pages
-  - `types.ts`: TypeScript type definitions for User, Task, and File entities
-- `backend`: Express.js server, API routes, and MongoDB connection
-  - Manager approval endpoints
-  - Task and file review endpoints
+### Roles
 
-## Workflow
+| Role | Access & Responsibilities |
+| :--- | :--- |
+| **Admin** | Full access; approves or rejects pending manager signups; creates and assigns tasks; views all users, tasks, and files. |
+| **Manager** | Requires admin approval (`isApproved: true`) before login; reviews completed tasks and employee-uploaded files; approves or reverts items with feedback. |
+| **User (Employee)** | Immediate login after signup; views and completes assigned tasks; uploads secure files; views review statuses and manager feedback. |
 
-### Manager Signup and Approval
+### Key Workflows
 
-1. User selects "Manager" role during signup
-2. Account is created with `isApproved: false`
-3. Manager cannot login until approved
-4. Admin sees pending manager request in dashboard
-5. Admin approves or rejects the request
-6. Approved manager can now login
+1. **Manager Signup & Approval**
+   - User signs up with the `manager` role (`isApproved: false`).
+   - Login is blocked until an admin approves the request in the **Pending Manager Approvals** panel (`PUT /api/users/:id/approve` or `DELETE /api/users/:id/reject`).
+2. **Task Review**
+   - Admin assigns a task → Employee marks it `complete` → Task enters `pending_review` → Manager approves or reverts it to `incomplete` with a comment.
+3. **File Review**
+   - Employee uploads a file → File enters `pending_review` → Manager approves or reverts it with a comment.
 
-### Task Review Workflow
+---
 
-1. Admin assigns task to user (employee)
-2. User completes the task (marks as complete)
-3. Task status automatically set to `pending_review`
-4. Manager sees task in review panel
-5. Manager can:
-   - **Approve**: Task stays completed
-   - **Revert**: Task returns to incomplete with feedback
-6. User sees review status and any feedback
+## Getting Started
 
-### File Review Workflow
+### Prerequisites
 
-1. User uploads a secure file
-2. File automatically set to `pending_review` status
-3. Manager sees file in review panel
-4. Manager can:
-   - **Approve**: File is approved for use
-   - **Revert**: File marked as reverted with feedback
-5. User sees review status and any feedback
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+- [MongoDB](https://www.mongodb.com/try/download/community) (local instance or [MongoDB Atlas](https://www.mongodb.com/atlas))
 
-## Important Notes
+### Backend Setup
 
-- For development, files are temporarily stored using localStorage and URL.createObjectURL
-- In production, actual file storage should be implemented (e.g., MongoDB GridFS or cloud storage)
-- Encryption in this demo is simulated; real encryption would be implemented with actual cryptographic libraries
+1. Navigate to the backend directory and install dependencies:
+   ```bash
+   cd backend
+   npm install
+   ```
+2. Create a `backend/.env` file:
+   ```env
+   MONGODB_URI=mongodb://localhost:27017/nebula
+   PORT=5000
+   ```
+   *(Replace `MONGODB_URI` with your MongoDB Atlas connection string if using Atlas.)*
+3. Start the backend server:
+   ```bash
+   npm run dev
+   ```
+   The API server runs on `http://localhost:5000`.
+
+### Frontend Setup
+
+1. Navigate to the frontend directory and install dependencies:
+   ```bash
+   cd frontend
+   npm install
+   ```
+2. *(Optional)* Configure `frontend/.env` to point to a custom backend URL:
+   ```env
+   VITE_API_URL=http://localhost:5000/api
+   ```
+   If omitted, `frontend/src/utils/api.ts` falls back to `https://nebula-portal.onrender.com/api`.
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+   The frontend runs on `http://localhost:8080` and proxies `/api` and `/uploads` requests to `http://localhost:5000`.
+
+---
+
+## API Overview
+
+| Resource | Endpoints |
+| :--- | :--- |
+| **Auth & Users** | `GET /api/users`, `GET /api/users/:id`, `POST /api/users`, `POST /api/login`, `PUT /api/users/:id/approve`, `DELETE /api/users/:id/reject`, `GET/POST /api/users/sso` |
+| **Tasks** | `GET /api/tasks`, `GET /api/tasks/:id`, `POST /api/tasks`, `PUT /api/tasks/:id` |
+| **Files** | `GET /api/files`, `GET /api/files/:id`, `POST /api/files`, `DELETE /api/files/:id`, `PUT /api/files/:id/review` |
+
+---
+
+## Database
+
+You can inspect the `nebula` database using [MongoDB Compass](https://www.mongodb.com/products/compass):
+- Connect to `mongodb://localhost:27017` (or your Atlas URI).
+- Open the `nebula` database to view the `users`, `tasks`, and `files` collections.
+
+---
+
+## Deployment Notes
+
+- **Frontend (Vercel):** Set `VITE_API_URL` in your Vercel project environment variables to your deployed backend `/api` URL.
+- **Backend (Render / Node host):** Set `MONGODB_URI` and `PORT` in your host's environment variables.
+- **File Storage Note:** In development/demo mode, some file previews/encryption behaviors are simulated client-side; production deployments should back file uploads with persistent object storage (e.g., S3 or MongoDB GridFS).
